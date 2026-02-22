@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MC Cipher</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-inner">
+      <img src="media/emerald.png" alt="Emerald" class="header-villager" />
+      <div class="header-text">
+        <h1>MC Cipher</h1>
+        <p>Minecraft Item Cipher</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this, 'encrypt')">Encrypt</button>
+    <button class="tab" onclick="switchTab(this, 'decrypt')">Decrypt</button>
+    <button class="tab" onclick="switchTab(this, 'guide')">How It Works</button>
+  </div>
+
+  <!-- ══ ENCRYPT ══ -->
+  <div id="tab-encrypt" class="panel active">
+    <div class="card">
+      <h2>Encrypt a Message</h2>
+      <label for="encInput">Your message (A–Z and spaces only)</label>
+      <input type="text" id="encInput" placeholder="e.g. HELLO WORLD"
+             maxlength="50" autocomplete="off" spellcheck="false" />
+      <p class="hint">Numbers and punctuation are ignored. Max 50 characters.</p>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="encrypt()">Encrypt</button>
+        <button class="btn-secondary" onclick="clearEncrypt()">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Transaction Log</h2>
+      <div class="log-box" id="encOutput">
+        <span class="log-empty">Your encrypted log will appear here.</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn-copy" onclick="copyLog()">Copy Log</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ DECRYPT ══ -->
+  <div id="tab-decrypt" class="panel">
+    <div class="card">
+      <h2>Decrypt a Log</h2>
+
+      <!-- Mode toggle -->
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="modeManual" onclick="switchDecryptMode('manual')">Manual Entry</button>
+        <button class="mode-btn" id="modePaste" onclick="switchDecryptMode('paste')">Paste Log</button>
+      </div>
+
+      <!-- Manual mode -->
+      <div id="manualMode">
+        <p class="hint" style="margin-bottom: 12px;">Pick a block, quantity, and tax for each entry. Add a row per letter.</p>
+        <div id="entryList"></div>
+        <div class="btn-row" style="margin-top: 4px; margin-bottom: 0;">
+          <button class="btn-secondary" onclick="addLetterRow()">+ Add Letter</button>
+          <button class="btn-secondary" onclick="addSpaceRow()">+ Add Space</button>
+        </div>
+      </div>
+
+      <!-- Paste mode -->
+      <div id="pasteMode" style="display: none;">
+        <label for="decInput">Paste the transaction log here</label>
+        <textarea id="decInput"
+          placeholder="[01] Iron Block x2 | Tax: ₱0&#10;[02] Dirt x4 | Tax: ₱1&#10;[03] -- SPACE --"
+          spellcheck="false"></textarea>
+        <p class="hint">Paste the log exactly as copied. One entry per line.</p>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="decryptActive()">Decrypt</button>
+        <button class="btn-secondary" onclick="clearDecrypt()">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Result</h2>
+      <div class="log-box" id="decOutput">
+        <span class="log-empty">The decryption steps and final message will appear here.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ GUIDE ══ -->
+  <div id="tab-guide" class="panel">
+
+    <div class="card">
+      <div class="guide-section">
+        <h3>Step 1 — The Idea</h3>
+        <p>Each letter in your message is replaced by a fake Minecraft block transaction. Instead of writing "H", you write something like <code>Iron Block x2 | Tax: ₱0</code>. Anyone who does not know the formula cannot read the message.</p>
+      </div>
+
+      <div class="guide-section">
+        <h3>Step 2 — Letter Positions</h3>
+        <p>Every letter has a number: A = 1, B = 2, C = 3 … all the way to Z = 26. The cipher works with these numbers.</p>
+      </div>
+
+      <div class="guide-section">
+        <h3>Step 3 — The Formula</h3>
+        <div class="formula">
+          <span class="f-box f-block">Block Value</span>
+          <span class="f-op">×</span>
+          <span class="f-box f-qty">Quantity</span>
+          <span class="f-op">+</span>
+          <span class="f-box f-tax">Tax</span>
+          <span class="f-op">=</span>
+          <span class="f-box f-result">Letter Position</span>
+        </div>
+        <p>For example, to encrypt <strong>H</strong> (position 8): Iron Block has a value of 4. &nbsp;4 × 2 + 0 = 8. &nbsp;So the entry is <code>Iron Block x2 | Tax: ₱0</code>.</p>
+      </div>
+
+      <div class="guide-section">
+        <h3>The 6 Blocks and Their Values | CIPHER KEY</h3>
+        <table class="block-table">
+          <thead><tr><th>Block</th><th>Value</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>🟫 Dirt</td><td class="val-cell">1</td><td>Cheapest block, value of 1</td></tr>
+            <tr><td>🪨 Cobblestone</td><td class="val-cell">2</td><td>Common stone, value of 2</td></tr>
+            <tr><td>⬜ Iron Block</td><td class="val-cell">4</td><td>Refined metal, value of 4</td></tr>
+            <tr><td>🟡 Gold Block</td><td class="val-cell">7</td><td>Precious metal, value of 7</td></tr>
+            <tr><td>💎 Diamond Block</td><td class="val-cell">11</td><td>Rare gem, value of 11</td></tr>
+            <tr><td>💚 Emerald Block</td><td class="val-cell">15</td><td>Villager currency, value of 15</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="guide-section">
+        <h3>Available Tax Values</h3>
+        <p>The tax is added on top to reach the exact letter position.</p>
+        <div class="tax-row">
+          <span class="tax-chip">₱0</span>
+          <span class="tax-chip">₱1</span>
+          <span class="tax-chip">₱5</span>
+          <span class="tax-chip">₱10</span>
+          <span class="tax-chip">₱20</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="guide-section" style="margin-bottom: 0;">
+        <h3>Full Example — Encrypting "HELLO"</h3>
+        <table class="example-table">
+          <thead><tr><th>#</th><th>Letter</th><th>Block Used</th><th>Calculation</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>[01]</td><td class="ex-letter">H</td><td class="ex-block">⬜ Iron Block (4)</td><td class="ex-calc">4 × 2 + 0 = 8</td><td class="ex-result">8 → H</td></tr>
+            <tr><td>[02]</td><td class="ex-letter">E</td><td class="ex-block">🟫 Dirt (1)</td><td class="ex-calc">1 × 4 + 1 = 5</td><td class="ex-result">5 → E</td></tr>
+            <tr><td>[03]</td><td class="ex-letter">L</td><td class="ex-block">🟡 Gold Block (7)</td><td class="ex-calc">7 × 1 + 5 = 12</td><td class="ex-result">12 → L</td></tr>
+            <tr><td>[04]</td><td class="ex-letter">L</td><td class="ex-block">🪨 Cobblestone (2)</td><td class="ex-calc">2 × 3 + 6 = 12</td><td class="ex-result">12 → L</td></tr>
+            <tr><td>[05]</td><td class="ex-letter">O</td><td class="ex-block">💎 Diamond Block (11)</td><td class="ex-calc">11 × 1 + 4 = 15</td><td class="ex-result">15 → O</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top: 10px; font-size: 0.86rem; color: #5a5248; font-style: italic;">
+          Both L entries use different blocks but reach the same position (12). Many valid combinations exist per letter.
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="guide-section">
+        <h3>Why Does the Same Letter Look Different Each Time?</h3>
+        <div class="note note-blue">
+          <strong>Randomized Combinations</strong>
+          For most letters, many valid block + quantity + tax combinations produce the same position. Each time you encrypt, the tool picks one at random. This makes the log look different every run, which makes the cipher harder to crack.
+        </div>
+      </div>
+      <div class="guide-section" style="margin-bottom: 0;">
+        <h3>How Are Spaces Handled?</h3>
+        <div class="note note-green">
+          <strong>Space Marker</strong>
+          Spaces have no letter position, so they appear as a special marker in the log:
+          <br/><br/>
+          <code>[03] -- SPACE --</code>
+          <br/><br/>
+          When decrypting, this marker is turned back into a space in the final message.
+        </div>
+      </div>
+    </div>
+
+  </div>
+ 
+
+</div>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script src="script.js"></script>
+</body>
+</html>
